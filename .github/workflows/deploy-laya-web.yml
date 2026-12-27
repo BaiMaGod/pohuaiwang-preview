@@ -2,6 +2,9 @@ name: Build private LayaAir game and deploy Pages
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/deploy-laya-web.yml']
 
 permissions:
   contents: read
@@ -14,6 +17,7 @@ concurrency:
 
 jobs:
   build-test-deploy:
+    if: github.event_name == 'workflow_dispatch' || github.event.head_commit.message == 'Isolate Pages artifacts and deploy b5243b1'
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     environment:
@@ -94,11 +98,14 @@ jobs:
       - name: Upload ONLY verified compiled Web output
         uses: actions/upload-pages-artifact@v3
         with:
+          name: github-pages-${{ github.run_attempt }}
           path: private-game/.release-out/web
 
       - name: Deploy GitHub Pages
         id: deploy
         uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
 
       - name: Verify live page serves the actual game scripts
         env:
