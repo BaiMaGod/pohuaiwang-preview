@@ -2,6 +2,9 @@ name: Build private LayaAir game and deploy Pages
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/deploy-laya-web.yml']
 
 permissions:
   contents: read
@@ -14,6 +17,7 @@ concurrency:
 
 jobs:
   build-test-deploy:
+    if: github.event_name == 'workflow_dispatch' || github.event.head_commit.message == 'Deploy verified preview e314408'
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     environment:
@@ -37,7 +41,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: BaiMaGod/pohuaiwang
-          ref: main
+          ref: e314408b4fe838de02709a2161ed2afe721eff55
           token: ${{ secrets.LAYA_SOURCE_READ_TOKEN }}
           path: private-game
           persist-credentials: false
